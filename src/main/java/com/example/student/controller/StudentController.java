@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+@CrossOrigin(origins="http://localhost:5173")
 @RestController
 public class StudentController {
     @Autowired
@@ -48,9 +48,14 @@ public class StudentController {
     }
     @DeleteMapping("/students/{studentId}")
     public ResponseEntity<StudentModel> delete(@PathVariable Integer studentId){
-        studentService.delete(studentId);
+        StudentModel model = studentService.getById(studentId);
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        if(model != null){
+            studentService.delete(studentId);
+            return ResponseEntity.status(HttpStatus.OK).body(model);
+        }else{
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
 
 }
