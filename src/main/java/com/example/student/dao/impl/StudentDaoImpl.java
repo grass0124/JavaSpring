@@ -11,22 +11,39 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 @Component
 public class StudentDaoImpl implements StudentDao {
     @Autowired
     private NamedParameterJdbcTemplate namedParameterJdbcTemplate;
     @Override
-    public StudentModel getById(Integer studentId) {
+    public StudentModel getByName(String studentName){
         String sql = "SELECT student_id,student_name,created_date,last_modified_date FROM student "+
-                     "WHERE student_id = :student";
+                     "WHERE BINARY student_name = :name";
 
         Map<String,Object> map = new HashMap<>();
 
-        map.put("student", studentId);
+        map.put("name",studentName);
+
+        StudentRowMapper rowMapper = new StudentRowMapper();
+
+        List<StudentModel> listM = namedParameterJdbcTemplate.query(sql,map,rowMapper);
+
+        if(listM.size() > 0){
+            return listM.get(0);
+        }else{
+            return null;
+        }
+    }
+    @Override
+    public StudentModel getById(Integer studentId) {
+        String sql = "SELECT student_id,student_name,created_date,last_modified_date FROM student "+
+                     "WHERE student_id = :id";
+
+        Map<String,Object> map = new HashMap<>();
+
+        map.put("id", studentId);
 
         StudentRowMapper rowMapper = new StudentRowMapper();
 
@@ -40,12 +57,29 @@ public class StudentDaoImpl implements StudentDao {
     }
 
     @Override
-    public Integer create(StudentRequest studentRequest) {
+    public List<StudentModel> getAll(){
+
+        String sql = "SELECT student_id,student_name,created_date,last_modified_date FROM student ";
+
+        Map<String,Object> map = new HashMap<>();
+
+        StudentRowMapper rowMapper = new StudentRowMapper();
+
+        List<StudentModel> listM = namedParameterJdbcTemplate.query(sql,map,rowMapper);
+        if(listM.size() > 0){
+            return listM;
+        }else{
+            return null;
+        }
+    }
+
+    @Override
+    public Integer create(String studentName) {
         String sql = "INSERT INTO student(student_name,created_date,last_modified_date) "+
                     "VALUES(:student_name,:created_date,:last_modified_date)";
 
         Map<String,Object> map = new HashMap<>();
-        map.put("student_name",studentRequest.getStudent_name());
+        map.put("student_name",studentName);
 
         Date now =new Date();
         map.put("created_date",now);
@@ -61,13 +95,13 @@ public class StudentDaoImpl implements StudentDao {
     }
 
     @Override
-    public void update(Integer studentId, StudentRequest studentRequest) {
+    public void update(Integer studentId, String studentName) {
         String sql = "UPDATE student SET student_name = :student_name,last_modified_date = :last_modified_date "+
                     "WHERE student_id = :student_id";
 
         Map<String,Object> map = new HashMap<>();
 
-        map.put("student_name",studentRequest.getStudent_name());
+        map.put("student_name",studentName);
 
         Date now = new Date();
         map.put("last_modified_date",now);

@@ -1,13 +1,13 @@
 package com.example.student.model;
 
 public class StudentRequest {
-    private String student_name;
+    private String studentName;
 
-    public void setStudent_name(String student_name) {
-        this.student_name = student_name;
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
     }
 
-    public String getStudent_name() {
-        return student_name;
+    public String getStudentName() {
+        return studentName;
     }
 }
