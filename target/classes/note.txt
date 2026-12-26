@@ -1,0 +1,20 @@
+CREATE TABLE student
+(
+    student_id    INT    NOT NULL PRIMARY KEY AUTO_INCREMENT,
+	student_name	VARCHAR(20)	NOT NULL,
+	created_date	TIMESTAMP	NOT NULL,
+	last_modified_date	TIMESTAMP	NOT NULL
+);
+
+CREATE TABLE purchase_history
+(
+    history_id    INT	NOT NULL PRIMARY KEY AUTO_INCREMENT,
+	user_id		  INT	NOT NULL,
+	product_name	VARCHAR(20)	NOT NULL
+);
+
+http://localhost:8080/students
+{
+	"student_name":"Amy"
+}
+mvn spring-boot:run
